@@ -34,6 +34,9 @@
  *        A line on the HUD says which layout it is. The key is [settings] key
  *        in lid-towerlayout.ini (7 = F7, 0 = no key). The game starts each
  *        time on the mod's own choice again.
+ * 0.2.1: lid-towerlayout.ini is read again a quarter of a second after a change, so the
+ *        LiD HUD plugin's layout mode (F8) can place the line with the game
+ *        running.
  *
  * Safety rules:
  *   - The switch is found by its exact bytes, exactly once, or nothing
@@ -959,6 +962,22 @@ static double g_cache_at;       /* >0: StartHub went at this time; drop the paus
 static int g_refreshed;         /* the line says the layout is in */
 static int g_changes;
 
+static FILETIME g_ini_time;
+
+/* The settings file changed since it was last read (the HUD's layout mode writes x, y and size
+ * here, and anyone may edit it with the game running). */
+static int ini_changed(void)
+{
+    WIN32_FILE_ATTRIBUTE_DATA a;
+
+    if (!g_ini_path[0] || !GetFileAttributesExW(g_ini_path, GetFileExInfoStandard, &a))
+        return 0;
+    if (CompareFileTime(&a.ftLastWriteTime, &g_ini_time) == 0)
+        return 0;
+    g_ini_time = a.ftLastWriteTime;
+    return 1;
+}
+
 static void read_settings(void)
 {
     int n;
@@ -1145,6 +1164,7 @@ static void on_frame(HWND front)
             return;
         }
         read_settings();
+        ini_changed();      /* note the file's time: only a later change is read again */
         find_draw_pieces(&g_pc, &g_dr);
         g_draw_on = draw_pieces_ok(&g_dr);
         if (!g_draw_on)
@@ -1156,6 +1176,17 @@ static void on_frame(HWND front)
     }
     if (ready < 0)
         return;
+    {
+        static double next_check;
+        if (now_ms() >= next_check) {
+            next_check = now_ms() + 250;
+            if (ini_changed()) {
+                read_settings();
+                log_line("settings  read again: F%d, the line at %d,%d, size %d%%",
+                         g_set.key ? (int)(g_set.key - VK_F1 + 1) : 0, g_set.x, g_set.y, g_set.size);
+            }
+        }
+    }
     g_info = world_info();
     g_game = object_at(g_info, L"Game");
     g_ui = object_at(g_game, L"mUIManager");

@@ -30,7 +30,8 @@ which one it is.
 - The game starts on the layout set in Configuration again each time.
 - The key is set in `lid-towerlayout.ini` next to the plugin, in the game's
   `Binaries\Win64\lid-plugins` folder: `key=7` is F7, `key=0` switches the
-  key off. `x`, `y` and `size` move and size the line.
+  key off. `x`, `y` and `size` move and size the line - or, with the LiD
+  HUD plugin (0.13.0 or newer) on, its layout mode (F8) does it in the game.
 
 ## The game's own week
 
