@@ -1,0 +1,75 @@
+{
+  "id": "Tower Layout",
+  "name": "Tower Layout",
+  "description": "Choose the Tower of Barbs layout every day uses, and change it in the game with F7. The default is the Four Forcemen layout, so the Forcemen floors are there every day, not only on Wednesdays and Sundays. Needs the lid-towerlayout.dll plugin. Set it in Configuration.",
+  "version": "0.3.0",
+  "author": "KSFA",
+  "homepage": "https://github.com/NicoMullin/LiD-Tower-Layout",
+  "category": "Game content",
+  "tags": [
+    "tower",
+    "layout",
+    "rotation",
+    "forcemen",
+    "44ce"
+  ],
+  "game_version": [
+    "5.0.5.0.0 - 1.92",
+    "5.0.6.0.0 - 1.93",
+    "5.0.7.0.0 - 1.94"
+  ],
+  "min_manager_version": "0.13.4",
+  "apply": "diff",
+  "requires": [],
+  "conflicts_with": [],
+  "plugin": "lid-towerlayout.dll",
+  "settings": [
+    {
+      "id": "layout",
+      "label": "Layout at the game's start",
+      "type": "choice",
+      "default": "5",
+      "options": [
+        {
+          "value": "5",
+          "label": "Four Forcemen",
+          "help": "The layout with the 12 Four Forcemen floors. Normally on Wednesdays and Sundays."
+        },
+        {
+          "value": "1",
+          "label": "Layout A",
+          "help": "Normally on Fridays."
+        },
+        {
+          "value": "2",
+          "label": "Layout B",
+          "help": "Normally on Thursdays."
+        },
+        {
+          "value": "3",
+          "label": "Layout C",
+          "help": "Normally on Tuesdays and Saturdays."
+        },
+        {
+          "value": "4",
+          "label": "Layout D",
+          "help": "Normally on Mondays."
+        },
+        {
+          "value": "0",
+          "label": "The game's own week",
+          "help": "The layout the game itself gives each day. Use F7 in the game to change it."
+        }
+      ],
+      "help": "The tower layout each game day uses from when the game starts. In the game, F7 changes it: Four Forcemen, A, B, C, D, the game's own day, and round again. The game day changes at 10:00 UTC."
+    }
+  ],
+  "patches": [
+    {
+      "type": "raw_sql",
+      "id": "every-day",
+      "description": "Every game day uses the {{layout:label}} layout (for lid-towerlayout.dll)",
+      "sql": "INSERT OR REPLACE INTO master_const_int (id, value) VALUES ('LID_TOWER_LAYOUT', {{layout}});"
+    }
+  ]
+}
